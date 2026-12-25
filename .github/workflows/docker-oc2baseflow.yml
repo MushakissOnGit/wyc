@@ -7,19 +7,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Login to GitHub Container Registry
         run: |
-          echo "${{ secrets.CONTAINER_REGISTRY_TOKEN }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
       - name: Build and Push PHP 8.4 Image
         run: |
           docker build --pull \
             -t ghcr.io/mushakissongit/wyc:oc2baseflow-php84 \
-            "./php7-apache docker"
+            "./php8.4-apache"
 
           docker push ghcr.io/mushakissongit/wyc:oc2baseflow-php84
 
